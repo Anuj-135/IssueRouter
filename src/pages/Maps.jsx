@@ -2,18 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { clusters } from '../data/Clusters'
 import { MapPin, Layers, List, TrendingUp, Building2, AlertCircle } from 'lucide-react'
 
-// ── Real Delhi coordinates for each cluster ───────────────────
+// ── Real Jharkhand coordinates for each cluster ───────────────────
 const CLUSTER_COORDS = {
-  'CLU-0047': [28.6089, 77.2952], // Mayur Vihar Phase 1
-  'CLU-0031': [28.7041, 77.1025], // Rohini Sector 14
-  'CLU-0052': [28.5665, 77.2433], // Lajpat Nagar
-  'CLU-0038': [28.5921, 77.0460], // Dwarka Sector 6
-  'CLU-0061': [28.6219, 77.0878], // Janakpuri
-  'CLU-0044': [28.6315, 77.2167], // Connaught Place
-  'CLU-0057': [28.5244, 77.2090], // Saket
-  'CLU-0029': [28.6731, 77.2882], // Shahdara
-  'CLU-0073': [28.6210, 77.0588], // Uttam Nagar
-  'CLU-0066': [28.5196, 77.1553], // Vasant Kunj
+  'CLU-0047': [23.3893, 85.3081], // Kanke Road, Ranchi
+  'CLU-0031': [23.7957, 86.4304], // Dhanbad
+  'CLU-0052': [22.8046, 86.2029], // Bistupur, Jamshedpur
+  'CLU-0038': [23.6693, 86.1511], // Bokaro Steel City
+  'CLU-0061': [23.9925, 85.3633], // Hazaribagh
+  'CLU-0044': [23.3441, 85.3096], // Albert Ekka Chowk, Ranchi
+  'CLU-0057': [24.4818, 86.6968], // Deoghar
+  'CLU-0029': [24.1892, 86.3000], // Giridih
+  'CLU-0073': [24.2693, 87.2476], // Dumka
+  'CLU-0066': [22.5534, 85.8150], // Chaibasa, West Singhbhum
 }
 
 const PRIORITY_COLORS = { 1: '#ef4444', 2: '#f97316', 3: '#6366f1', 4: '#9ca3af' }
@@ -87,8 +87,8 @@ function LeafletMap({ mode }) {
 
     const L = window.L
     const map = L.map(mapRef.current, {
-      center: [28.6139, 77.1500],
-      zoom: 11,
+      center: [23.6102, 85.2799], // Jharkhand center
+      zoom: 7,
       zoomControl: true,
     })
     instanceRef.current = map

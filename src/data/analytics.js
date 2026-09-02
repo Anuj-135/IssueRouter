@@ -15,7 +15,7 @@ export const velocityData = {
 
 // ── Department load ───────────────────────────────────────────
 export const deptData = {
-    labels: ['MCD', 'PWD', 'DJB', 'BSES', 'NDMC', 'DDA'],
+    labels: ['JMC', 'PWD', 'JUWSNL', 'JBVNL', 'RMC', 'JDA'],
     counts: [703, 287, 310, 220, 134, 177],
 }
 
