@@ -1,3 +1,33 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Utility classes used across components ─────────────── */
+@layer utilities {
+    .glass-panel {
+        background-color: rgb(255 255 255);
+        border: 1px solid rgb(229 231 235);
+        border-radius: 0.75rem;
+    }
+
+    .dark .glass-panel {
+        background-color: rgb(31 41 55);
+        border-color: rgb(55 65 81);
+    }
+}
+
+/* ── Animations ──────────────────────────────────────────── */
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fade-in-up 0.18s ease-out both;
+}

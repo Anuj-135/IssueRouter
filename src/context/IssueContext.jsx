@@ -1,8 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { clusters as staticClusters } from '../data/Clusters'
 import { enrichClusterWithAccountability } from '../data/accountability'
-import { fetchClusters, updateClusterStatus } from '../api/clusters'
+
 
 const IssueContext = createContext(null)
 
@@ -11,27 +11,7 @@ export function IssueProvider({ children }) {
     const [assignments, setAssignments] = useState({})
     const [discarded, setDiscarded] = useState(new Set())
 
-    useEffect(() => {
-        fetchClusters({ limit: 500 })
-            .then((data) => {
-                if (data && data.length > 0) {
-                    setIssues(
-                        data.map((cluster) => {
-                            const staticMatch = staticClusters.find(
-                                (item) => item.cluster_id === cluster.cluster_id
-                            )
-                            return enrichClusterWithAccountability({
-                                ...(staticMatch ?? {}),
-                                ...cluster,
-                            })
-                        })
-                    )
-                }
-            })
-            .catch(() => {
-                // Backend unavailable. Keep the seeded local data.
-            })
-    }, [])
+
 
     const assignOfficer = (clusterId, officer) => {
         const assignedAt = new Date()
@@ -59,9 +39,7 @@ export function IssueProvider({ children }) {
             )
         )
 
-        updateClusterStatus(clusterId, 'inprogress').catch(() => {
-            // Optimistic UI already reflects the assignment.
-        })
+
     }
 
     const resolveIssue = (clusterId) => {
@@ -75,9 +53,7 @@ export function IssueProvider({ children }) {
             )
         )
 
-        updateClusterStatus(clusterId, 'resolved').catch(() => {
-            // Optimistic UI already reflects the resolution.
-        })
+
     }
 
     const discardIssue = (clusterId) => {
