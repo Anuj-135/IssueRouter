@@ -1,214 +1,196 @@
 import { useState } from 'react'
 import {
+    ChevronUp,
     ChevronDown,
-    MapPin,
-    Building2,
     TrendingUp,
     TrendingDown,
     Minus,
     X as XIcon,
-    CheckCircle,
-    AlertCircle,
+    ShieldCheck,
+    Mail,
+    Trash2,
+    Sparkles,
+    Building2,
+    MapPin,
 } from 'lucide-react'
 
-const PRIORITY_STYLES = {
-    1: { rank: 'bg-red-50 text-red-800', card: 'border-l-4 border-l-red-400' },
-    2: { rank: 'bg-amber-50 text-amber-800', card: 'border-l-4 border-l-amber-400' },
-    3: { rank: 'bg-blue-50 text-blue-800', card: 'border-l-4 border-l-blue-400' },
-    4: { rank: 'bg-gray-100 text-gray-600', card: 'border-l-4 border-l-gray-300' },
+/* ── Priority label config ───────────────────────────────── */
+const PRIORITY_CONFIG = {
+    1: { label: 'Critical', cls: 'bg-red-100 text-red-600 border border-red-200' },
+    2: { label: 'High',     cls: 'bg-orange-100 text-orange-600 border border-orange-200' },
+    3: { label: 'Medium',   cls: 'bg-yellow-100 text-yellow-700 border border-yellow-200' },
+    4: { label: 'Low',      cls: 'bg-gray-100 text-gray-500 border border-gray-200' },
 }
 
-const STATUS_STYLES = {
-    pending: 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-    inprogress: 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-    resolved: 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+/* ── Status badge config ─────────────────────────────────── */
+const STATUS_CONFIG = {
+    pending:    { label: 'Pending',     cls: 'bg-amber-50 text-amber-600 border border-amber-200' },
+    inprogress: { label: 'In Progress', cls: 'bg-blue-50 text-blue-600 border border-blue-200' },
+    resolved:   { label: 'Resolved',    cls: 'bg-green-50 text-green-600 border border-green-200' },
 }
 
-const STATUS_LABELS = {
-    pending: 'Pending',
-    inprogress: 'In progress',
-    resolved: 'Resolved',
+/* ── Left-border accent per priority ─────────────────────── */
+const BORDER_ACCENT = {
+    1: 'border-l-red-400',
+    2: 'border-l-orange-400',
+    3: 'border-l-yellow-400',
+    4: 'border-l-gray-300',
 }
 
 function TrendIcon({ trend }) {
-    if (trend === 'up') return <TrendingUp size={14} className="text-red-500" />
-    if (trend === 'down') return <TrendingDown size={14} className="text-green-600" />
-    return <Minus size={14} className="text-gray-400" />
+    if (trend === 'up')   return <TrendingUp  size={18} className="text-red-500" />
+    if (trend === 'down') return <TrendingDown size={18} className="text-green-500" />
+    return <Minus size={18} className="text-gray-400" />
 }
 
 export default function ClusterCard({ cluster, rank }) {
-    const [expanded, setExpanded] = useState(false)
-    const [acknowledged, setAcknowledged] = useState(false)
-    const [resolved, setResolved] = useState(cluster.status === 'resolved')
+    const [expanded,   setExpanded]   = useState(false)
+    const [assignDone, setAssignDone] = useState(false)
+    const [discarded,  setDiscarded]  = useState(false)
 
-    const ps = PRIORITY_STYLES[cluster.priority] ?? PRIORITY_STYLES[4]
+    const priority = PRIORITY_CONFIG[cluster.priority] ?? PRIORITY_CONFIG[4]
+    const status   = STATUS_CONFIG[cluster.status]     ?? STATUS_CONFIG['pending']
+    const accent   = BORDER_ACCENT[cluster.priority]   ?? BORDER_ACCENT[4]
+
+    if (discarded) return null
 
     return (
-        <div
-            className={`
-        bg-white dark:bg-gray-800
-        rounded-xl border border-gray-200 dark:border-gray-700
-        overflow-hidden
-        ${ps.card}
-        transition-shadow hover:shadow-md
-      `}
-        >
-            {/* ── Card top ───────────────────────────── */}
-            <div className="p-4 relative">
-                {/* Rank badge — top-left */}
-                <div
-                    className={`
-            absolute top-0 left-0 w-7 h-7 flex items-center justify-center
-            text-[11px] font-semibold rounded-tl-xl rounded-br-lg
-            ${ps.rank}
-          `}
-                >
-                    #{rank}
+        <div className={`bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 border-l-4 ${accent} overflow-hidden shadow-sm hover:shadow-md transition-shadow`}>
+
+            {/* ── Top section ───────────────────────────────── */}
+            <div className="p-4 space-y-3">
+
+                {/* Row 1: rank + priority badge + status badge */}
+                <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-gray-400 dark:text-gray-500">#{rank}</span>
+                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${priority.cls}`}>
+                        • {priority.label}
+                    </span>
+                    <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${status.cls}`}>
+                        {status.label}
+                    </span>
                 </div>
 
-                <div className="pl-6">
-                    {/* Problem title */}
-                    <p className="text-[13px] font-semibold text-gray-800 dark:text-gray-100 leading-snug mb-1">
-                        {cluster.problem}
-                    </p>
+                {/* Problem title */}
+                <p className="text-[14px] font-bold text-gray-900 dark:text-gray-100 leading-snug">
+                    {cluster.problem}
+                </p>
 
-                    {/* Summary */}
-                    <p className="text-[12px] text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2 mb-3">
-                        {cluster.summary}
-                    </p>
+                {/* Summary */}
+                <p className="text-[12px] text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2">
+                    {cluster.summary}
+                </p>
 
-                    {/* Badges row */}
-                    <div className="flex flex-wrap gap-1.5">
-                        <span className="inline-flex items-center gap-1 text-[11px] bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-full">
-                            <Building2 size={10} />
-                            {cluster.department}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 px-2 py-0.5 rounded-full">
-                            <MapPin size={10} />
-                            {cluster.location.split(',')[0]}
-                        </span>
-                        <span className={`inline-flex items-center text-[11px] px-2 py-0.5 rounded-full ${STATUS_STYLES[cluster.status]}`}>
-                            {STATUS_LABELS[cluster.status]}
-                        </span>
-                    </div>
+                {/* Department + Location chips */}
+                <div className="flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 px-2 py-0.5 rounded-full font-medium">
+                        <Building2 size={10} /> {cluster.department}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-300 border border-teal-100 dark:border-teal-800 px-2 py-0.5 rounded-full font-medium">
+                        <MapPin size={10} /> {cluster.location.split(',')[0]}
+                    </span>
                 </div>
             </div>
 
-            {/* ── Stats row ──────────────────────────── */}
+            {/* ── Stats row ─────────────────────────────────── */}
             <div className="grid grid-cols-3 border-t border-gray-100 dark:border-gray-700">
-                <div className="py-2.5 text-center border-r border-gray-100 dark:border-gray-700">
-                    <p className="text-[15px] font-semibold text-gray-800 dark:text-gray-100">
-                        {cluster.complaint_count}
-                    </p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">Complaints</p>
+                <div className="py-3 text-center border-r border-gray-100 dark:border-gray-700">
+                    <p className="text-[17px] font-bold text-gray-800 dark:text-gray-100">{cluster.complaint_count.toLocaleString()}</p>
+                    <p className="text-[10px] uppercase tracking-wide text-gray-400 mt-0.5">Complaints</p>
                 </div>
-                <div className="py-2.5 text-center border-r border-gray-100 dark:border-gray-700">
-                    <p className="text-[15px] font-semibold text-gray-800 dark:text-gray-100">
-                        {cluster.rt_reach.toLocaleString()}
-                    </p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">RT reach</p>
+                <div className="py-3 text-center border-r border-gray-100 dark:border-gray-700">
+                    <p className="text-[17px] font-bold text-gray-800 dark:text-gray-100">{cluster.rt_reach.toLocaleString()}</p>
+                    <p className="text-[10px] uppercase tracking-wide text-gray-400 mt-0.5">RT Reach</p>
                 </div>
-                <div className="py-2.5 text-center">
-                    <div className="flex justify-center mb-0.5">
-                        <TrendIcon trend={cluster.trend} />
-                    </div>
-                    <p className="text-[10px] text-gray-400">Trend</p>
+                <div className="py-3 flex flex-col items-center justify-center">
+                    <TrendIcon trend={cluster.trend} />
+                    <p className="text-[10px] uppercase tracking-wide text-gray-400 mt-0.5">Trend</p>
                 </div>
             </div>
 
-            {/* ── Expand toggle ──────────────────────── */}
+            {/* ── Expand / Collapse toggle ───────────────────── */}
             <button
-                onClick={() => setExpanded((e) => !e)}
-                className="w-full flex items-center justify-center gap-1.5 py-2 text-[12px] text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-gray-900/40 hover:bg-gray-100 dark:hover:bg-gray-700 border-t border-gray-100 dark:border-gray-700 transition-colors"
+                onClick={() => setExpanded(e => !e)}
+                className="w-full flex items-center justify-center gap-1.5 py-2 text-[12px] text-indigo-500 dark:text-indigo-400 bg-gray-50 dark:bg-gray-900/40 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 border-t border-gray-100 dark:border-gray-700 transition-colors font-medium"
             >
-                <ChevronDown
-                    size={13}
-                    className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-                />
-                {expanded ? 'Hide details' : 'View details + tweets'}
+                {expanded
+                    ? <><ChevronUp size={13} /> Hide details</>
+                    : <><ChevronDown size={13} /> View details + tweets</>
+                }
             </button>
 
-            {/* ── Expandable details ─────────────────── */}
+            {/* ── Expandable details ─────────────────────────── */}
             {expanded && (
-                <div className="border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/30 p-4 space-y-3">
+                <div className="border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/30 px-4 pt-4 pb-4 space-y-4">
 
-                    {/* Detail rows */}
+                    {/* Metadata rows */}
                     <div className="space-y-2 text-[12px]">
-                        <div className="flex gap-2">
+                        <div className="flex gap-3">
                             <span className="text-gray-400 dark:text-gray-500 w-28 flex-shrink-0">Cluster ID</span>
                             <span className="text-gray-700 dark:text-gray-300 font-mono">{cluster.cluster_id}</span>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex gap-3">
                             <span className="text-gray-400 dark:text-gray-500 w-28 flex-shrink-0">Full location</span>
                             <span className="text-gray-700 dark:text-gray-300">{cluster.location}</span>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex gap-3">
                             <span className="text-gray-400 dark:text-gray-500 w-28 flex-shrink-0">Time window</span>
                             <span className="text-gray-700 dark:text-gray-300">{cluster.time_window}</span>
                         </div>
-                        <div className="flex gap-2">
-                            <span className="text-gray-400 dark:text-gray-500 w-28 flex-shrink-0">Recommended</span>
-                            <span className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                                {cluster.recommended_action}
-                            </span>
-                        </div>
+                    </div>
+
+                    {/* AI Recommendation box */}
+                    <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 rounded-xl px-3 py-3">
+                        <p className="flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mb-1.5 uppercase tracking-wider">
+                            <Sparkles size={12} />
+                            AI Recommendation
+                        </p>
+                        <p className="text-[12px] text-indigo-700 dark:text-indigo-300 leading-relaxed">
+                            {cluster.recommended_action}
+                        </p>
                     </div>
 
                     {/* Sample tweets */}
                     <div>
-                        <p className="text-[11px] text-gray-400 dark:text-gray-500 mb-2 flex items-center gap-1">
+                        <p className="text-[11px] text-gray-400 dark:text-gray-500 mb-2 flex items-center gap-1 font-medium">
                             <XIcon size={11} />
                             Sample tweets
                         </p>
                         <div className="space-y-2">
                             {cluster.sample_tweets.map((tweet, i) => (
-                                <div
-                                    key={i}
-                                    className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2"
-                                >
-                                    <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400 mb-0.5">
-                                        {tweet.handle}
-                                    </p>
-                                    <p className="text-[12px] text-gray-600 dark:text-gray-300 leading-relaxed">
-                                        {tweet.text}
-                                    </p>
+                                <div key={i} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2">
+                                    <p className="text-[11px] font-semibold text-blue-500 dark:text-blue-400 mb-0.5">{tweet.handle}</p>
+                                    <p className="text-[12px] text-gray-600 dark:text-gray-300 leading-relaxed">{tweet.text}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
 
                     {/* Action buttons */}
-                    <div className="flex gap-2 pt-1">
+                    <div className="space-y-2 pt-1">
+                        {/* Assign Officer — filled indigo */}
                         <button
-                            onClick={() => setAcknowledged(true)}
-                            disabled={acknowledged}
-                            className={`
-                flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[12px] font-medium
-                border transition-colors
-                ${acknowledged
-                                    ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-300 text-blue-600 dark:text-blue-400 cursor-default'
-                                    : 'border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
-                                }
-              `}
+                            onClick={() => setAssignDone(true)}
+                            disabled={assignDone}
+                            className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-semibold transition-all ${assignDone ? 'bg-indigo-400 text-white cursor-default opacity-75' : 'bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white shadow-sm'}`}
                         >
-                            <AlertCircle size={13} />
-                            {acknowledged ? 'Acknowledged' : 'Acknowledge'}
+                            <ShieldCheck size={15} />
+                            {assignDone ? 'Officer Assigned' : 'Assign Officer'}
                         </button>
 
+                        {/* Mail Department — outlined */}
+                        <button className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 active:scale-[0.98] transition-all">
+                            <Mail size={15} />
+                            Mail {cluster.department} Department
+                        </button>
+
+                        {/* Discard — outlined red */}
                         <button
-                            onClick={() => setResolved(true)}
-                            disabled={resolved}
-                            className={`
-                flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[12px] font-medium
-                transition-colors
-                ${resolved
-                                    ? 'bg-green-600 text-white cursor-default opacity-80'
-                                    : 'bg-indigo-700 hover:bg-indigo-600 text-white'
-                                }
-              `}
+                            onClick={() => setDiscarded(true)}
+                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-medium border border-red-200 dark:border-red-800 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 active:scale-[0.98] transition-all"
                         >
-                            <CheckCircle size={13} />
-                            {resolved ? 'Resolved' : 'Mark resolved'}
+                            <Trash2 size={15} />
+                            Discard Complaint
                         </button>
                     </div>
                 </div>
